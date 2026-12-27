@@ -13,20 +13,18 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Test-Path "SadiqHealth_Instant.cpp")) {
-            Write-Error "SadiqHealth_Instant.cpp not found in repo root."
+            Write-Error "SadiqHealth_Instant.cpp not found."
             exit 1
-          }
-          if (-not (Test-Path "logo.png")) {
-            Write-Warning "logo.png not found; splash will run without logo."
           }
 
       - name: Compile with MSVC (x64)
-        shell: cmd
+        shell: pwsh
         run: |
-          call "C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath > "%TEMP%\vsdir.txt"
-          set /p VSDIR=<"%TEMP%\vsdir.txt"
-          call "%VSDIR%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
-          cl /EHsc /O2 /DUNICODE /D_UNICODE SadiqHealth_Instant.cpp /link /SUBSYSTEM:WINDOWS gdiplus.lib user32.lib /OUT:SadiqHealth_Instant.exe
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $devCmd = Join-Path $vsPath "Common7\Tools\VsDevCmd.bat"
+          cmd /c "`"$devCmd`" -arch=x64 -host_arch=x64 && cl /nologo /EHsc /O2 /utf-8 /DUNICODE /D_UNICODE SadiqHealth_Instant.cpp /link /SUBSYSTEM:WINDOWS gdiplus.lib user32.lib /OUT:SadiqHealth_Instant.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
