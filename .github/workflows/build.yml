@@ -23,7 +23,7 @@ jobs:
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           $devCmd = Join-Path $vsPath "Common7\Tools\VsDevCmd.bat"
-          cmd /c "`"$devCmd`" -arch=x64 -host_arch=x64 && cl /nologo /EHsc /O2 /utf-8 /DUNICODE /D_UNICODE SadiqHealth_Instant.cpp /link /SUBSYSTEM:WINDOWS gdiplus.lib user32.lib /OUT:SadiqHealth_Instant.exe"
+          cmd /c "`"$devCmd`" -arch=x64 -host_arch=x64 && cl /nologo /EHsc /O2 /utf-8 /DUNICODE /D_UNICODE SadiqHealth_Instant.cpp /link /SUBSYSTEM:WINDOWS gdi32.lib gdiplus.lib user32.lib /OUT:SadiqHealth_Instant.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload artifact
